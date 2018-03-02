@@ -42,13 +42,8 @@ dsm <- uavRst::pc2dsm(lasDir = "lasdata.las",
                       GRASSlocation = "dsm",
                       grass_lidar_method = "mean",
                       giLinks = giLinks)
-```
-
-and finally visualize it
-
-``` r
+# plot it
 raster::plot(dsm[[1]])
 ```
-
-![](chmuav_files/figure-markdown_github/dsm-1.png)
+![](https://github.com/gisma/gismaData/raw/master/uavRst/chmuav_files/figure-markdown_github/dsm-1.png)
 
