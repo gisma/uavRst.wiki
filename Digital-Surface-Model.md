@@ -1,7 +1,7 @@
-Untitled
+Creating a Digital Surface Model from a UAV RGB point cloud
 ================
 
-Digital Surface Model
+Digital Surface Models
 ---------------------
 
 Digital Surface Models (DSMs) are very useful and common data sets in numerous spatial and environmental problems such as ecological, hydrological or meteorological and so on. High resolution DSM/DTM are nowadays usually derived from LiDAR data. However this is expensive and not always and everywhere available. Lowest Budget ready to fly unmanned vehicles (rtf-UAVs) are very suitable to close this gap for a fast and reasonable retrieval of imagery data and and as a derivative of it dense point clouds (DPCs).
@@ -11,6 +11,7 @@ To derive Orthoimages or point clouds one can use between different tools the tu
 In the end of the processing chain you will have an orthorectified image and a dense point cloud. We will use some UAV data from the Marburg Open Forest project.
 First we have to set up the project. This is obviously more than usually  due  to the fact that a bunch of software needs to be linked against R.
 
+## Hands on
 ``` r
 ## Loading required package: uavRst
 require(uavRst)
