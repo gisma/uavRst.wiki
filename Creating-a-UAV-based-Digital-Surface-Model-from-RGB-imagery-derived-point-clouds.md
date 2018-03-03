@@ -53,7 +53,7 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm1[[1]],col = pal(100), main ="0.25m  DSM")
 ```
 
-![](dsm/dsm_files/figure-markdown_github/dsm1-1.png)
+![](dsm/dsm/dsm_files/figure-markdown_github/dsm1-1.png)
 
 Second attempt
 --------------
