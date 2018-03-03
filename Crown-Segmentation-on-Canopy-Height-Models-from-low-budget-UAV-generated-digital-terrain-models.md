@@ -1,7 +1,4 @@
-Crown Segementation on Canopy Height Models from low-budget UAV generated digital terrain models
-================
-
-Crown Segementation
+Crown Segmentation
 -------------------
 
 The reliable and reproducible segmentation of tree entities also called tree crowns is the basic need for all individual based determination of structure, competition ecological traits and so on. While this kind of segmentation is even hard in real live there are tons of approaches to perform it on LiDAR data. It is crucial to understand that only high end terrestrial 3D scanning together with terrestrial LiDAR will provide reliable data for doing so. Nevertheless let's try. We have to keep in mind that UAV data is not *really* 3D because you will find only a small vertical variation in the height of retrieved point in a column. Due to this we are not able to use the well known LiDAR Segmentation approaches on 3D data. We have to rely on a canopy height model (CHM)
@@ -82,7 +79,7 @@ dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
 raster::plot(dsm1, col = pal(100), main =paste(actual_grid_size,"m  DSM ",gauss," gauss smoothed"))
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-1.png)
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-1.png)
 
 ``` r
 # DTM
@@ -103,7 +100,7 @@ dtm1 <- uavRst::pc2dtm(lasDir = paste0("run/lasdata.las"),
 raster::plot(dtm1,col = pal(100), main =paste(actual_grid_size,"m  DTM ",lev_max," times spline smoothed"))
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-2.png)
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-2.png)
 
 Calculation of a CHM
 --------------------
@@ -130,7 +127,7 @@ chmR[chmR<0]<-0
 raster::plot(chmR,col = pal(100), main =paste(actual_grid_size,"m  CHM"))
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm2-1.png) 
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm2-1.png) 
 
 ## Crown Segmentation
 
@@ -193,7 +190,7 @@ raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM"))
 raster::plot(crowns,col=grey(0:100/100,alpha=0.25), add = T)
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-1.png)
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-1.png)
 
 Results
 -------
