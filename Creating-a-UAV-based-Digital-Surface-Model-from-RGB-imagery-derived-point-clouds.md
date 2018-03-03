@@ -14,14 +14,11 @@ First attempt
 First we have to set up the project. This is obviously more than usually due to the fact that a bunch of software needs to be linked against R. f
 
 ``` r
+# required libs
 require(uavRst)
 require(raster)
 require(mapview)
-```
 
-    ## Loading required package: mapview
-
-``` r
 # proj subfolders
 projRootDir<-setwd(tempdir())
 paths<-link2GI::initProj(projRootDir = projRootDir,
@@ -36,6 +33,7 @@ giLinks<-linkBuilder()
 ```
 
 
+Now we can start the point cloud to DSM processing.
 ``` r
 dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
                       gisdbase_path = projRootDir,
