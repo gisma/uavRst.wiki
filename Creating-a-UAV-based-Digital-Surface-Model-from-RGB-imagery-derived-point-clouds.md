@@ -167,3 +167,7 @@ raster::plot(dtm2[[1]],col = pal(100), main ="1m  DTM 4 times spline smoothed")
 ```
 
 ![](dtm/dtm_files/figure-markdown_github/dtm2-1.png)
+
+## Conclusions
+
+Keeping in mind that we do not have any reliable knowledge of what is surface of the bare ground or buildings forest canopies or whatever, it will be an explorative and adaptive task to optimize the paramter settings for a reliable result.
