@@ -1,7 +1,7 @@
 Digital Terrain Models
 ----------------------
 
-Digital Surface Models (DTMs) are probably the most used common data sets ever. Same situation as with the Digtal Surface Model. High resolution DSM/DTM are nowadays derived from LiDAR data. However this is expensive and not always and everywhere available. Unfortunately lowest budget ready to fly unmanned vehicles (rtf-UAVs) are **not** very suitable to close this gap for a fast and reasonable retrieval of imagery data due to the fact that optical imagery is a passive way of remote sensing an can not see inside ie forests and other not fully opaque structures. so the derived dense point clouds (DPCs) are more ore less everywhere surface points.
+Digital Terrain Models (DTMs) are probably the most used common data sets ever. High resolution DSM/DTM are nowadays derived from LiDAR data. However this is expensive and not always and everywhere available. Unfortunately lowest budget ready to fly unmanned vehicles (rtf-UAVs) are **not** very suitable to close this gap for a fast and reasonable retrieval of imagery data due to the fact that optical imagery is a passive way of remote sensing an can not see inside ie forests and other not fully opaque structures. so the derived dense point clouds (DPCs) are more ore less everywhere surface points.
 
 Prerequisites
 -------------
