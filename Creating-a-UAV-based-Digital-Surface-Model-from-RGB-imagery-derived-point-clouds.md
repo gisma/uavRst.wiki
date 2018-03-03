@@ -53,7 +53,7 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm1[[1]],col = pal(100), main ="0.25m  DSM")
 ```
 
-![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm1-1.png)
+![](https://github.com/gisma/gismaData/blob/master/uavRst/dsm/dsm_files/figure-markdown_github/dsm1-1.png)
 
 Second attempt
 --------------
@@ -80,7 +80,7 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm2[[1]],col = pal(100), main ="0.25m  DSM")
 ```
 
-![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm2-1.png)
+![](https://github.com/gisma/gismaData/blob/master/uavRst/dsm/dsm_files/figure-markdown_github/dsm2-1.png)
 
 Third attempt
 -------------
@@ -109,5 +109,5 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm3[[1]],col = pal(100), main ="2m  DSM smoothed")
 ```
 
-![](![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm3%20-1.png)
+![](![](https://github.com/gisma/gismaData/blob/master/uavRst/dsm/dsm_files/figure-markdown_github/dsm3%20-1.png)
 
