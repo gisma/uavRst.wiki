@@ -36,33 +36,36 @@ paths<-link2GI::initProj(projRootDir = projRootDir,
                          global = TRUE,
                          path_prefix = "path_")
 
+# get some colors
+pal = mapview::mapviewPalette("mapviewTopoColors")
 
+# get the data
 url <- "https://github.com/gisma/gismaData/raw/master/uavRst/lidar_477375_00_5631900_00_477475_00_5632000_00.las"
 res <- curl::curl_download(url, "run/lasdata.las")
-giLinks<-linkBuilder()
+# make the folders and linkages
+giLinks<-uavRst::linkBuilder()
 ```
 
     ## 1
 
-``` r
-# setting up the paramters 
-proj4 = "+proj=utm +zone=32 +datum=WGS84 +units=m +no_defs +ellps=WGS84 +towgs84=0,0,0 "
-maxCrownArea = 150
-minTreeAlt = 2
-```
+Calculation of an CHM
+---------------------
 
-DSM First attempt
------------------
+We just use or findings from the [dsm/dtm tutorial](https://github.com/gisma/uavRst/wiki/High-resolution-UAV-digital-terrain-models-generated-RGB-image-data). First we calculate a DSM, second a DTM.
 
-We take the original resolution without any filtering.
+Then we need to define first some arguments. Basically what is the minimum , maximum height of an tree and whats the maximum area a crown can cover.
+
+Second we take the results and simply subtract them from each other.
 
 ``` r
 dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
                       gisdbase_path = projRootDir,
-                      grid_size = ".02",
+                      type_smooth = "gauss",
+                      otb_gauss_radius = 0.5,
+                      grid_size = ".25",
                       GRASSlocation = "dsm",
                       grass_lidar_method = "mean",
-                      giLinks = giLinks)
+                      giLinks = giLinks)[[1]]
 ```
 
     ## :: calculate DSM...
@@ -72,13 +75,55 @@ dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
     ## :: calculate metadata ...
 
 ``` r
-pal = mapviewPalette("mapviewTopoColors")
-raster::plot(dsm1[[1]],col = pal(100), main ="0.02m  DSM")
+raster::plot(dsm1, col = pal(100), main ="0.25m  DSM 0.5 gauss smoothed")
 ```
 
-![](segment_files/figure-markdown_github/dsm1-1.png)
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-1.png)
+
+``` r
+# DTM
+dtm1 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
+                      gisdbase_path = projRootDir,
+                      thin_with_grid = "0.5",
+                      level_max = "4" ,
+                      grid_size = "0.25",
+                      giLinks = giLinks)[[1]]
+```
+
+    ## 
+    ## :: reducing the point density...
+    ## :: classify ground points (LAStools) ...
+    ## :: calculate metadata ...
+
+``` r
+raster::plot(dtm1,col = pal(100), main ="0.25m  DTM 4 times spline smoothed")
+```
+
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-2.png)
+
+``` r
+# setting up the paramters 
+proj4 = "+proj=utm +zone=32 +datum=WGS84 +units=m +no_defs +ellps=WGS84 +towgs84=0,0,0 "
+maxCrownArea = 150
+minTreeAlt = 2
+
+# due to the different smoothing approaches we should resample
+dsm1 <- raster::resample(dsm1, dtm1 , method = 'bilinear')
+
+# calculate CHM
+chmR <- dsm1 - dtm1
+
+# reset negative values to 0
+chmR[chmR<0]<-0
+
+raster::plot(chmR,col = pal(100), main ="0.25m  CHM")
+```
+
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-3.png) \#\# Results The derived CHM is not bad at all. It can compare to the LiDAR derived and is pretty reliable.
 
 Conclusions
 -----------
 
-We want to have a smooth result that keeps the terrain structures as much as possible, so we can change the filter and resolution options. Less Thinning and a higher filter.
+We want to have a result that keeps the canopy structures as much as possible. This is even more important because of the relative homogenous UAV point cloud.
+
+In the end it is like all science, try it and write it down...
