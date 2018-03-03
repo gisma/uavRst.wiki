@@ -6,18 +6,14 @@ Digital Surface Models (DSMs) are very useful and common data sets in numerous s
 Prerequisites
 -------------
 
-To derive Orthoimages or point clouds one can use between different tools the tutorial data is produced using [Agisoft Photoscan](http://www.agisoft.com) which is a great tool for deriving point clouds and all kind of surface models. In the end of the [processing chain](http://giswerk.org/doku.php?id=rs:micrors:agisoft:intro) you will have an orthorectified image and a dense point cloud. We will use some UAV data from the Marburg Open Forest project.
+To derive Orthoimages or point clouds one can use between different tools the tutorial data is produced using [Agisoft Photoscan](http://www.agisoft.com) which is a great tool for deriving point clouds and all kind of surface models. In the end of the processing chain you will have an orthorectified image and a dense point cloud. We will use some UAV data from the Marburg Open Forest project.
 
-First attempt
--------------
-
-First we have to set up the project. This is obviously more than usually due to the fact that a bunch of software needs to be linked against R. f
+First we have to set up the project. This is obviously more than usually due to the fact that a bunch of software needs to be linked against R.
 
 ``` r
-# required libs
-require(uavRst)
 require(raster)
 require(mapview)
+require(uavRst)
 
 # proj subfolders
 projRootDir<-setwd(tempdir())
@@ -32,12 +28,15 @@ res <- curl::curl_download(url, "lasdata.las")
 giLinks<-linkBuilder()
 ```
 
+First attempt
+-------------
 
-Now we can start the point cloud to DSM processing.
+Original resolution without filtering.
+
 ``` r
 dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
                       gisdbase_path = projRootDir,
-                      grid_size = ".25",
+                      grid_size = ".02",
                       GRASSlocation = "dsm",
                       grass_lidar_method = "mean",
                       giLinks = giLinks)
@@ -53,14 +52,43 @@ dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
 pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm1[[1]],col = pal(100), main ="0.25m  DSM")
 ```
-![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm1-1.png) 
 
-## Second attempt
+![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm1-1.png)
+
+Second attempt
+--------------
+
+0.25 meter resolution without filtering.
+
+``` r
+dsm2 <- uavRst::pc2dsm(lasDir = "lasdata.las",
+                      gisdbase_path = projRootDir,
+                      grid_size = ".25",
+                      GRASSlocation = "dsm",
+                      grass_lidar_method = "mean",
+                      giLinks = giLinks)
+```
+
+    ## :: calculate DSM...
+    ## :: convert raw DSM to GeoTiff 
+    ## :: fill no data... 
+    ## :: smoothing the gap filled DSM... 
+    ## :: calculate metadata ...
+
+``` r
+pal = mapviewPalette("mapviewTopoColors")
+raster::plot(dsm2[[1]],col = pal(100), main ="0.25m  DSM")
+```
+
+![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm2-1.png)
+
+Third attempt
+-------------
 
 we want to have a coarser and smoother result, so we can change the filter and resolution options.
 
 ``` r
-dsm2 <- uavRst::pc2dsm(lasDir = "lasdata.las",
+dsm3 <- uavRst::pc2dsm(lasDir = "lasdata.las",
                       gisdbase_path = projRootDir,
                       type_smooth = "gauss",
                       otb_gauss_radius ="3",
@@ -78,9 +106,8 @@ dsm2 <- uavRst::pc2dsm(lasDir = "lasdata.las",
 
 ``` r
 pal = mapviewPalette("mapviewTopoColors")
-raster::plot(dsm2[[1]],col = pal(100), main ="2m  DSM smoothed")
+raster::plot(dsm3[[1]],col = pal(100), main ="2m  DSM smoothed")
 ```
 
-![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm2%20-1.png)
-
+![](![](https://github.com/gisma/gismaData/blob/master/uavRst/chmUAV/chmuav_files/figure-markdown_github/dsm3%20-1.png)
 
