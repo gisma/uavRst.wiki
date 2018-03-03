@@ -60,7 +60,7 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm1[[1]],col = pal(100), main ="0.02m  DSM")
 ```
 
-![](dtm_files/figure-markdown_github/dsm1-1.png)
+![](dtm/dtm_files/figure-markdown_github/dsm1-1.png)
 
 DSM second attempt
 ------------------
@@ -87,7 +87,7 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm2[[1]],col = pal(100), main ="0.25m  DSM")
 ```
 
-![](dtm_files/figure-markdown_github/dsm2-1.png)
+![](dtm/dtm_files/figure-markdown_github/dsm2-1.png)
 
 DSM third attempt
 -----------------
@@ -116,7 +116,7 @@ pal = mapviewPalette("mapviewTopoColors")
 raster::plot(dsm3[[1]],col = pal(100), main ="2m  DSM smoothed")
 ```
 
-![](dtm_files/figure-markdown_github/dsm3%20-1.png)
+![](dtm/dtm_files/figure-markdown_github/dsm3%20-1.png)
 
 DTM first attempt
 -----------------
@@ -141,7 +141,7 @@ dtm1 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
 raster::plot(dtm1[[1]],col = pal(100), main ="0.02m  DTM 1 times spline smoothed")
 ```
 
-![](dtm_files/figure-markdown_github/dtm1-1.png) The result does not look very realistic. Lets play with the settings.
+![](dtm/dtm_files/figure-markdown_github/dtm1-1.png) The result does not look very realistic. Lets play with the settings.
 
 DTM second attempt
 ------------------
@@ -166,4 +166,4 @@ dtm2 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
 raster::plot(dtm2[[1]],col = pal(100), main ="1m  DTM 4 times spline smoothed")
 ```
 
-![](dtm_files/figure-markdown_github/dtm2-1.png)
+![](dtm/dtm_files/figure-markdown_github/dtm2-1.png)
