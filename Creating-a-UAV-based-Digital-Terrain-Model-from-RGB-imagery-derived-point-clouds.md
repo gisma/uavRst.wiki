@@ -55,7 +55,7 @@ dtm1 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
 raster::plot(dtm1[[1]],col = pal(100), main ="0.02m  DTM 1 times spline smoothed")
 ```
 
-![](https://github.com/gisma/gismaData/blob/master/uavRst/dtm/dtm_files/figure-markdown_github/dtm1-1.png) The result does not look very realistic. Lets play with the settings.
+![](dtm/dtm_files/figure-markdown_github/dtm1-1.png) The result does not look very realistic. Lets play with the settings.
 
 Second attempt
 --------------
@@ -80,4 +80,4 @@ dtm2 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
 raster::plot(dtm2[[1]],col = pal(100), main ="1m  DTM 4 times spline smoothed")
 ```
 
-![](https://github.com/gisma/gismaData/blob/master/uavRst/dtm/dtm_files/figure-markdown_github/dtm2-1.png)
+![](dtm/dtm_files/figure-markdown_github/dtm2-1.png)
