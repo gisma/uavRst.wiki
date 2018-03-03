@@ -1,6 +1,3 @@
-Creating a UAV based Digital Surface Model from RGB imagery derived point clouds
-================
-
 Digital Surface Models
 ----------------------
 
