@@ -126,7 +126,7 @@ chmR[chmR<0]<-0
 raster::plot(chmR,col = pal(100), main =paste(actual_grid_size,"m  CHM"))
 ```
 
-![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models/chm2-1.png) 
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models/figure-markdown_github/chm2-1.png) 
 
 ## Crown Segmentation
 
