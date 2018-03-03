@@ -1,7 +1,7 @@
-Crown Segmentation on Canopy Height Models from low-budget UAV generated digital terrain models
+Crown Segementation on Canopy Height Models from low-budget UAV generated digital terrain models
 ================
 
-Crown Segmentation
+Crown Segementation
 -------------------
 
 The reliable and reproducible segmentation of tree entities also called tree crowns is the basic need for all individual based determination of structure, competition ecological traits and so on. While this kind of segmentation is even hard in real live there are tons of approaches to perform it on LiDAR data. It is crucial to understand that only high end terrestrial 3D scanning together with terrestrial LiDAR will provide reliable data for doing so. Nevertheless let's try. We have to keep in mind that UAV data is not *really* 3D because you will find only a small vertical variation in the height of retrieved point in a column. Due to this we are not able to use the well known LiDAR Segmentation approaches on 3D data. We have to rely on a canopy height model (CHM)
@@ -22,15 +22,37 @@ To derive Orthoimages or point clouds one can use between different tools the tu
 
 First we have to set up the project. Because a bunch of software is needed we create a fix structure and link them against R.
 
+``` r
+require(uavRst)
+require(raster)
+require(mapview)
+require(link2GI)
 
-Calculation of an CHM
----------------------
+# proj subfolders
+projRootDir<-getwd()
+#setwd(paste0(projRootDir,"run"))
+
+paths<-link2GI::initProj(projRootDir = projRootDir,
+                         projFolders = c("data/","data/ref/","output/","run/","las/"),
+                         global = TRUE,
+                         path_prefix = "path_")
+
+# get some colors
+pal = mapview::mapviewPalette("mapviewTopoColors")
+
+# get the data
+url <- "https://github.com/gisma/gismaData/raw/master/uavRst/lidar_477375_00_5631900_00_477475_00_5632000_00.las"
+res <- curl::curl_download(url, "run/lasdata.las")
+# make the folders and linkages
+giLinks<-uavRst::linkBuilder()
+```
+
+    ## 1
+
+Calculation of a DSM and DTM
+----------------------------
 
 We just use or findings from the [dsm/dtm tutorial](https://github.com/gisma/uavRst/wiki/High-resolution-UAV-digital-terrain-models-generated-RGB-image-data). First we calculate a DSM, second a DTM.
-
-Then we need to define first some arguments. Basically what is the minimum , maximum height of an tree and whats the maximum area a crown can cover.
-
-Second we take the results and simply subtract them from each other.
 
 ``` r
 # set the gridsize 
@@ -84,6 +106,13 @@ raster::plot(dtm1,col = pal(100), main =paste(actual_grid_size,"m  DTM ",lev_max
 
 ![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-2.png)
 
+Calculation of a CHM
+--------------------
+
+Then we need to define first some arguments. Basically what is the minimum , maximum height of an tree and whats the maximum area a crown can cover.
+
+Second we take the results and simply subtract them from each other.
+
 ``` r
 # setting up the paramters 
 proj4 = "+proj=utm +zone=32 +datum=WGS84 +units=m +no_defs +ellps=WGS84 +towgs84=0,0,0 "
@@ -102,13 +131,22 @@ chmR[chmR<0]<-0
 raster::plot(chmR,col = pal(100), main =paste(actual_grid_size,"m  CHM"))
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-3.png)
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm2-1.png) \#\# Crown Segmentation
 
-Crown Segmentation
-------------------
+Now we can start with the segmentation of the derived CHM. It is twofold again. First we have to identify potential treepositions, second we use this positions to start a seeded region growing tree crown segmentation algorithm.
 
-Now we can start with the segmentation of the derived CHM. It is twofold again. First we have to identify potential tree positions, second we use this positions to start a seeded region growing tree crown segmentation algorithm.
+``` r
+# identify potential treepositions
+tPos <- uavRst::treePos(chmR,
+                        minTreeAlt = minTreeAlt,
+                        minCrownArea = 1,
+                        maxCrownArea = maxCrownArea,
+                        join = 1, 
+                        thresh = 0.35,
+                        giLinks = giLinks )
+```
 
+    ## 
     ## :: start crown identification...
     ## :: run pre-segmentation...
     ## :: filter results...
@@ -120,16 +158,94 @@ Now we can start with the segmentation of the derived CHM. It is twofold again. 
     ##      assuming 0.25 cm resolution and an average of 25 sqm/polygon
     ##        calculaton time is approx.:   11  min
     ##      max height coords search...
+
+``` r
+# again we fix spurious location errors
+tPos<-raster::resample(tPos, chmR , method = 'bilinear')
+
+# and reset negative tree heights to zero
+tPos[tPos<=0]<-0
+
+# writing of the mandantory raster for the seeded segmentation
+raster::writeRaster(tPos,paste0(path_run,"treePos.tif"),overwrite = TRUE,NAflag = 0)
+raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0)
+```
+
+    ## class       : RasterLayer 
+    ## dimensions  : 203, 203, 41209  (nrow, ncol, ncell)
+    ## resolution  : 0.5, 0.5  (x, y)
+    ## extent      : 477374, 477475.5, 5631899, 5632001  (xmin, xmax, ymin, ymax)
+    ## coord. ref. : NA 
+    ## data source : /home/creu/dev/R/uavRst.wiki/run/chm.sgrd 
+    ## names       : layer 
+    ## values      : 0, 31.28371  (min, max)
+
+``` r
+# call tree crown segmentation 
+crowns <- uavRst::chmSegmentation( treePos = tPos,
+                                   chm =chmR,
+                                   minTreeAlt = 3,
+                                   neighbour = 0,
+                                   majority_radius = 5,
+                                   thVarFeature = 1.,
+                                   thVarSpatial = 1.,
+                                   thSimilarity = 0.003,
+                                   giLinks = giLinks )
+```
+
     ## ::: run main segmentation...
+    ## Verify specified path to SAGA command line program...
+    ## Verify specified path to SAGA modules...
+    ## DoneSearch for SAGA command line program and modules... 
+    ## Done
+    ## 
+    ## 
+    ## SAGA Version: 3.0.0
+    ## 
+    ## library path: /usr/local/lib/saga/
+    ## library name: libimagery_segmentation
+    ## library     : Segmentation
+    ## tool        : Seeded Region Growing
+    ## author      : B. Bechtel, O. Conrad (c) 2008
+    ## processors  : 4 [4]
+    ## 
+    ## Load grid: /home/creu/dev/R/uavRst.wiki/run/treePos.sgrd...
+    ## Load grid: /home/creu/dev/R/uavRst.wiki/run/chm.sgrd...
+    ## 
+    ## 
+    ## Parameters
+    ## 
+    ## 
+    ## Grid system: 0.5; 203x 203y; 477374.24x 5631899.36y
+    ## Seeds: treePos
+    ## Features: 1 object (chm)
+    ## Segments: Segments
+    ## Similarity: Similarity
+    ## Seeds: Seeds
+    ## Normalize: no
+    ## Neighbourhood: 4 (von Neumann)
+    ## Method: feature space and position
+    ## Variance in Feature Space: 1.000000
+    ## Variance in Position Space: 1.000000
+    ## Similarity Threshold: 0.003000
+    ## Refresh: no
+    ## Leaf Size (for Speed Optimisation): 256
+    ## 
+    ## Save grid: /home/creu/dev/R/uavRst.wiki/run/crowns.shp...
     ## :: calculate  chm  statistics
     ## segmentation finsihed...
+
+``` r
+raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM"))
+raster::plot(crowns,col=grey(0:100/100,alpha=0.25), add = T)
+```
 
 ![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-1.png)
 
 Results
 -------
 
-The derived CHM is not that bad at all. It shows a pretty fair normalization of the canopy height even in pretty structured terrain. As you may notice there is an altitude difference of almost 60 m in an area covering 100 by 100 meter. The tree canopy is also pretty structured for a roughly about 120 years old beech wood. Especially *low* and pretty *large* poor structured areas are detected poorly. Nevertheless this is just a question of parameterisation. To summarize the result can be compete to the LiDAR derived results.
+The derived CHM is not that bad at all. It shows a pretty fair normalisation of the canopy height even in pretty structured terrain. As you may notice there is an altitude difference of almost 60 m in an area covering 100 by 100 meter. The tree canopy is also pretty structured for a roughly about 120 years old beech wood. Especially *low* and pretty *large* poor structured areas are detected poorly. Nevertheless this is just a question of parameterisation. To summarize the result can be compete to the LiDAR derived results.
 
 Conclusions
 -----------
