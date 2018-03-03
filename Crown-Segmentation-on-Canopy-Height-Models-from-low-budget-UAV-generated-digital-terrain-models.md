@@ -78,8 +78,7 @@ dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
 ``` r
 raster::plot(dsm1, col = pal(100), main =paste(actual_grid_size,"m  DSM ",gauss," gauss smoothed"))
 ```
-
-![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-1.png)
+![DSM](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models/figure-markdown_github/chm1-1.png)
 
 ``` r
 # DTM
@@ -100,7 +99,7 @@ dtm1 <- uavRst::pc2dtm(lasDir = paste0("run/lasdata.las"),
 raster::plot(dtm1,col = pal(100), main =paste(actual_grid_size,"m  DTM ",lev_max," times spline smoothed"))
 ```
 
-![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-2.png)
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models/figure-markdown_github/chm1-2.png)
 
 Calculation of a CHM
 --------------------
@@ -127,7 +126,7 @@ chmR[chmR<0]<-0
 raster::plot(chmR,col = pal(100), main =paste(actual_grid_size,"m  CHM"))
 ```
 
-![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm2-1.png) 
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models/chm2-1.png) 
 
 ## Crown Segmentation
 
@@ -190,7 +189,7 @@ raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM"))
 raster::plot(crowns,col=grey(0:100/100,alpha=0.25), add = T)
 ```
 
-![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-1.png)
+![](Crown-Segmentation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models/figure-markdown_github/seg1-1.png)
 
 Results
 -------
