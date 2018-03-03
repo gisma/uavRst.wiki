@@ -47,7 +47,6 @@ res <- curl::curl_download(url, "run/lasdata.las")
 giLinks<-uavRst::linkBuilder()
 ```
 
-    ## 1
 
 Calculation of a DSM and DTM
 ----------------------------
@@ -131,9 +130,11 @@ chmR[chmR<0]<-0
 raster::plot(chmR,col = pal(100), main =paste(actual_grid_size,"m  CHM"))
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm2-1.png) \#\# Crown Segmentation
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm2-1.png) 
 
-Now we can start with the segmentation of the derived CHM. It is twofold again. First we have to identify potential treepositions, second we use this positions to start a seeded region growing tree crown segmentation algorithm.
+## Crown Segmentation
+
+Now we can start with the segmentation of the derived CHM. It is twofold again. First we have to identify potential tree positions, second we use this positions to start a seeded region growing tree crown segmentation algorithm.
 
 ``` r
 # identify potential treepositions
@@ -169,18 +170,7 @@ tPos[tPos<=0]<-0
 # writing of the mandantory raster for the seeded segmentation
 raster::writeRaster(tPos,paste0(path_run,"treePos.tif"),overwrite = TRUE,NAflag = 0)
 raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0)
-```
 
-    ## class       : RasterLayer 
-    ## dimensions  : 203, 203, 41209  (nrow, ncol, ncell)
-    ## resolution  : 0.5, 0.5  (x, y)
-    ## extent      : 477374, 477475.5, 5631899, 5632001  (xmin, xmax, ymin, ymax)
-    ## coord. ref. : NA 
-    ## data source : /home/creu/dev/R/uavRst.wiki/run/chm.sgrd 
-    ## names       : layer 
-    ## values      : 0, 31.28371  (min, max)
-
-``` r
 # call tree crown segmentation 
 crowns <- uavRst::chmSegmentation( treePos = tPos,
                                    chm =chmR,
@@ -195,43 +185,6 @@ crowns <- uavRst::chmSegmentation( treePos = tPos,
 
     ## ::: run main segmentation...
     ## Verify specified path to SAGA command line program...
-    ## Verify specified path to SAGA modules...
-    ## DoneSearch for SAGA command line program and modules... 
-    ## Done
-    ## 
-    ## 
-    ## SAGA Version: 3.0.0
-    ## 
-    ## library path: /usr/local/lib/saga/
-    ## library name: libimagery_segmentation
-    ## library     : Segmentation
-    ## tool        : Seeded Region Growing
-    ## author      : B. Bechtel, O. Conrad (c) 2008
-    ## processors  : 4 [4]
-    ## 
-    ## Load grid: /home/creu/dev/R/uavRst.wiki/run/treePos.sgrd...
-    ## Load grid: /home/creu/dev/R/uavRst.wiki/run/chm.sgrd...
-    ## 
-    ## 
-    ## Parameters
-    ## 
-    ## 
-    ## Grid system: 0.5; 203x 203y; 477374.24x 5631899.36y
-    ## Seeds: treePos
-    ## Features: 1 object (chm)
-    ## Segments: Segments
-    ## Similarity: Similarity
-    ## Seeds: Seeds
-    ## Normalize: no
-    ## Neighbourhood: 4 (von Neumann)
-    ## Method: feature space and position
-    ## Variance in Feature Space: 1.000000
-    ## Variance in Position Space: 1.000000
-    ## Similarity Threshold: 0.003000
-    ## Refresh: no
-    ## Leaf Size (for Speed Optimisation): 256
-    ## 
-    ## Save grid: /home/creu/dev/R/uavRst.wiki/run/crowns.shp...
     ## :: calculate  chm  statistics
     ## segmentation finsihed...
 
