@@ -27,9 +27,10 @@ require(uavRst)
 require(raster)
 require(mapview)
 require(link2GI)
-pal = mapviewPalette("mapviewTopoColors")
+
 # proj subfolders
 projRootDir<-getwd()
+#setwd(paste0(projRootDir,"run"))
 
 paths<-link2GI::initProj(projRootDir = projRootDir,
                          projFolders = c("data/","data/ref/","output/","run/","las/"),
@@ -58,11 +59,14 @@ Then we need to define first some arguments. Basically what is the minimum , max
 Second we take the results and simply subtract them from each other.
 
 ``` r
+# set the gridsize 
+actual_grid_size <- 0.5
+
 dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
                       gisdbase_path = projRootDir,
                       type_smooth = "gauss",
                       otb_gauss_radius = 0.5,
-                      grid_size = ".25",
+                      grid_size = actual_grid_size,
                       GRASSlocation = "dsm",
                       grass_lidar_method = "mean",
                       giLinks = giLinks)[[1]]
@@ -75,18 +79,18 @@ dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
     ## :: calculate metadata ...
 
 ``` r
-raster::plot(dsm1, col = pal(100), main ="0.25m  DSM 0.5 gauss smoothed")
+raster::plot(dsm1, col = pal(100), main =paste(actual_grid_size,"m  DSM 0.5 gauss smoothed"))
 ```
 
 ![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-1.png)
 
 ``` r
 # DTM
-dtm1 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
+dtm1 <- uavRst::pc2dtm(lasDir = paste0("run/lasdata.las"),
                       gisdbase_path = projRootDir,
                       thin_with_grid = "0.5",
                       level_max = "4" ,
-                      grid_size = "0.25",
+                      grid_size = actual_grid_size,
                       giLinks = giLinks)[[1]]
 ```
 
@@ -96,7 +100,7 @@ dtm1 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
     ## :: calculate metadata ...
 
 ``` r
-raster::plot(dtm1,col = pal(100), main ="0.25m  DTM 4 times spline smoothed")
+raster::plot(dtm1,col = pal(100), main =paste(actual_grid_size,"m  DTM 4 times spline smoothed"))
 ```
 
 ![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-2.png)
@@ -116,14 +120,133 @@ chmR <- dsm1 - dtm1
 # reset negative values to 0
 chmR[chmR<0]<-0
 
-raster::plot(chmR,col = pal(100), main ="0.25m  CHM")
+raster::plot(chmR,col = pal(100), main =paste(actual_grid_size,"m  CHM"))
 ```
 
-![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-3.png) \#\# Results The derived CHM is not bad at all. It can compare to the LiDAR derived and is pretty reliable.
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/chm1-3.png)
+
+Crown Segmentation
+------------------
+
+Now we can start with the segmentation of the derived CHM. It is twofold again. First we have to identify potential treepositions, second we use this positions to start a seeded region growing tree crown segmentation algorithm.
+
+``` r
+# identify potential treepositions
+tPos <- uavRst::treePos(chmR,
+                        minTreeAlt = minTreeAlt,
+                        minCrownArea = 1,
+                        maxCrownArea = maxCrownArea,
+                        join = 1, 
+                        thresh = 0.25,
+                        giLinks = giLinks )
+```
+
+    ## 
+    ## :: start crown identification...
+    ## :: run pre-segmentation...
+    ## :: filter results...
+    ## :: find max height position...
+    ## :: calculate  chm  statistics
+    ## :: find max height position...
+    ##      split polygons...
+    ##      max height coords search...
+    ##      analyze 730 polygons
+    ##      assuming 5 cm resolution and an average of 15 sqm per polygon
+    ##      the analysis will approx run until  15:14:05
+
+``` r
+# again we fix spurious location errors
+tPos<-raster::resample(tPos, chmR , method = 'bilinear')
+
+# and reset negative tree heights to zero
+tPos[tPos<=0]<-0
+
+# writing of the mandantory raster for the seeded segmentation
+raster::writeRaster(tPos,paste0(path_run,"treePos.tif"),overwrite = TRUE,NAflag = 0)
+raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0)
+```
+
+    ## class       : RasterLayer 
+    ## dimensions  : 203, 203, 41209  (nrow, ncol, ncell)
+    ## resolution  : 0.5, 0.5  (x, y)
+    ## extent      : 477374, 477475.5, 5631899, 5632001  (xmin, xmax, ymin, ymax)
+    ## coord. ref. : NA 
+    ## data source : /home/creu/dev/R/uavRst.wiki/run/chm.sgrd 
+    ## names       : layer 
+    ## values      : 0, 31.28371  (min, max)
+
+``` r
+# call tree crown segmentation 
+crowns <- uavRst::chmSegmentation( treePos = tPos,
+                                   chm =chmR,
+                                   minTreeAlt = 3,
+                                   normalize = 0,
+                                   method = 0,
+                                   neighbour = 0,
+                                   majority_radius = 8,
+                                   thVarFeature = 1.,
+                                   thVarSpatial = 1.,
+                                   thSimilarity = 0.003,
+                                   giLinks = giLinks )
+```
+
+    ## ::: run main segmentation...
+    ## Verify specified path to SAGA command line program...
+    ## Verify specified path to SAGA modules...
+    ## DoneSearch for SAGA command line program and modules... 
+    ## Done
+    ## 
+    ## 
+    ## SAGA Version: 3.0.0
+    ## 
+    ## library path: /usr/local/lib/saga/
+    ## library name: libimagery_segmentation
+    ## library     : Segmentation
+    ## tool        : Seeded Region Growing
+    ## author      : B. Bechtel, O. Conrad (c) 2008
+    ## processors  : 4 [4]
+    ## 
+    ## Load grid: /home/creu/dev/R/uavRst.wiki/run/treePos.sgrd...
+    ## Load grid: /home/creu/dev/R/uavRst.wiki/run/chm.sgrd...
+    ## 
+    ## 
+    ## Parameters
+    ## 
+    ## 
+    ## Grid system: 0.5; 203x 203y; 477374.24x 5631899.36y
+    ## Seeds: treePos
+    ## Features: 1 object (chm)
+    ## Segments: Segments
+    ## Similarity: Similarity
+    ## Seeds: Seeds
+    ## Normalize: no
+    ## Neighbourhood: 4 (von Neumann)
+    ## Method: feature space and position
+    ## Variance in Feature Space: 1.000000
+    ## Variance in Position Space: 1.000000
+    ## Similarity Threshold: 0.003000
+    ## Refresh: no
+    ## Leaf Size (for Speed Optimisation): 256
+    ## 
+    ## Save grid: /home/creu/dev/R/uavRst.wiki/run/crowns.shp...
+    ## :: calculate  chm  statistics
+    ## segmentation finsihed...
+
+``` r
+raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM"))
+raster::plot(crowns,col=grey(0:100/100,alpha=0.25), add = T)
+```
+
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-1.png)
+
+Results
+-------
+
+The derived CHM is not bad at all. It can compare to the LiDAR derived results and is pretty reliable.
 
 Conclusions
 -----------
 
-We want to have a result that keeps the canopy structures as much as possible. This is even more important because of the relative homogenous UAV point cloud.
+We want to have a result that keeps the canopy structures as much as possible. This is even more important because of the relative homogeneous UAV point cloud.
 
-In the end it is like all science, try it and write it down...
+In the end it is like most applied science, try it and write it down...
