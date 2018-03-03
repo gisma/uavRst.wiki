@@ -1,6 +1,3 @@
-High-resolution UAV digital terrain models generated RGB image data
-================
-
 Digital Terrain and Surface Models
 ----------------------------------
 
