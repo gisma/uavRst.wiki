@@ -1,6 +1,3 @@
-Crown Segementation on Canopy Height Models from low-budget UAV generated digital terrain models
-================
-
 Crown Segementation
 -------------------
 
@@ -46,8 +43,6 @@ res <- curl::curl_download(url, "run/lasdata.las")
 # make the folders and linkages
 giLinks<-uavRst::linkBuilder()
 ```
-
-    ## 1
 
 Calculation of an CHM
 ---------------------
