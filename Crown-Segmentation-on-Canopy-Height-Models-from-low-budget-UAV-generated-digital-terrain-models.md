@@ -41,7 +41,7 @@ pal = mapview::mapviewPalette("mapviewTopoColors")
 url <- "https://github.com/gisma/gismaData/raw/master/uavRst/lidar_477375_00_5631900_00_477475_00_5632000_00.las"
 res <- curl::curl_download(url, "run/lasdata.las")
 # make the folders and linkages
-giLinks<-uavRst::linkBuilder()
+giLinks<-uavRst::get_gi()
 ```
 
 
@@ -134,7 +134,7 @@ Now we can start with the segmentation of the derived CHM. It is twofold again. 
 
 ``` r
 # identify potential treepositions
-tPos <- uavRst::treePos(chmR,
+tPos <- uavRst::treepos(chmR,
                         minTreeAlt = minTreeAlt,
                         minCrownArea = 1,
                         maxCrownArea = maxCrownArea,
@@ -168,7 +168,7 @@ raster::writeRaster(tPos,paste0(path_run,"treePos.tif"),overwrite = TRUE,NAflag 
 raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0)
 
 # call tree crown segmentation 
-crowns <- uavRst::chmSegmentation( treePos = tPos,
+crowns <- uavRst::chmseg_uav( treePos = tPos,
                                    chm =chmR,
                                    minTreeAlt = 3,
                                    neighbour = 0,
