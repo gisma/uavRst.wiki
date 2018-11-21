@@ -165,7 +165,7 @@ Now we can start with the segmentation of the derived CHM. It is twofold again. 
     ## :: find max height position...
     ## :: calculate  chm  statistics
     ## OGR data source with driver: ESRI Shapefile 
-    ## Source: "/tmp/Rtmp3g7Fpv/run", layer: "chmStat"
+    ## Source: "/tmp/Rtmp9imLan/run", layer: "chmStat"
     ## with 186 features
     ## It has 20 fields
     ## Integer64 fields read as strings:  ID chm [CELLS] 
@@ -192,7 +192,7 @@ raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0
     ## resolution  : 1, 1  (x, y)
     ## extent      : 477350, 477475, 5631900, 5632025  (xmin, xmax, ymin, ymax)
     ## coord. ref. : NA 
-    ## data source : /tmp/Rtmp3g7Fpv/run/chm.sgrd 
+    ## data source : /tmp/Rtmp9imLan/run/chm.sgrd 
     ## names       : layer 
     ## values      : 4.366595, 44.49848  (min, max)
 
@@ -224,8 +224,8 @@ crownsGWS <- uavRst::chmseg_GWS( treepos = tPos,
     ## author      : B. Bechtel, O. Conrad (c) 2008
     ## processors  : 4 [4]
     ## 
-    ## Load grid: /tmp/Rtmp3g7Fpv/run/treepos.sgrd...
-    ## Load grid: /tmp/Rtmp3g7Fpv/run/chm.sgrd...
+    ## Load grid: /tmp/Rtmp9imLan/run/treepos.sgrd...
+    ## Load grid: /tmp/Rtmp9imLan/run/chm.sgrd...
     ## 
     ## 
     ## Parameters
@@ -246,10 +246,10 @@ crownsGWS <- uavRst::chmseg_GWS( treepos = tPos,
     ## Refresh: no
     ## Leaf Size (for Speed Optimisation): 256
     ## 
-    ## Save grid: /tmp/Rtmp3g7Fpv/run/crowns.sgrd...
+    ## Save grid: /tmp/Rtmp9imLan/run/crowns.sgrd...
     ## :: calculate  chm  statistics
     ## OGR data source with driver: ESRI Shapefile 
-    ## Source: "/tmp/Rtmp3g7Fpv/run", layer: "chmStat"
+    ## Source: "/tmp/Rtmp9imLan/run", layer: "chmStat"
     ## with 141 features
     ## It has 20 fields
     ## Integer64 fields read as strings:  chm [CELLS] 
@@ -263,14 +263,19 @@ crownsITC<- uavRst::chmseg_ITC(chm = chmR,
                            TRESHCrown = 0.55,
                            minTreeAlt = minTreeAlt,
                            maxCrownArea = maxCrownArea)
-par(mfrow = c(2, 2),pty = "s")
-raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM"))
+
+raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM GWS Algorithm"))
 raster::plot(crownsGWS,col=grey(0:100/100,alpha=0.25), add = T)
-raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM"))
-raster::plot(crownsITC,col=grey(0:100/100,alpha=0.25), add = T)
 ```
 
 ![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-1.png)
+
+``` r
+raster::plot(chmR, col = pal(50), main =paste(actual_grid_size,"m  CHM ITC Segment Algorithm"))
+raster::plot(crownsITC,col=grey(0:100/100,alpha=0.25), add = T)
+```
+
+![](Crown-Segementation-on-Canopy-Height-Models-from-low-budget-UAV-generated-digital-terrain-models_files/figure-markdown_github/seg1-2.png)
 
 Results
 -------
