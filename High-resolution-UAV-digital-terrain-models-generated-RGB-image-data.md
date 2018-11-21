@@ -29,7 +29,7 @@ paths<-link2GI::initProj(projRootDir = projRootDir,
 
 url <- "https://github.com/gisma/gismaData/raw/master/uavRst/lidar_477375_00_5631900_00_477475_00_5632000_00.las"
 res <- curl::curl_download(url, "run/lasdata.las")
-giLinks<-linkBuilder()
+giLinks<-get_gi()
 ```
 
 DSM First attempt

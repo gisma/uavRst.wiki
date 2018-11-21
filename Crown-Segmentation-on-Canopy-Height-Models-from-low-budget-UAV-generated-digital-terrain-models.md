@@ -1,7 +1,7 @@
 Crown Segmentation
 -------------------
 
-The reliable and reproducible segmentation of tree entities also called tree crowns is the basic need for all individual based determination of structure, competition ecological traits and so on. While this kind of segmentation is even hard in real live there are tons of approaches to perform it on LiDAR data. It is crucial to understand that only high end terrestrial 3D scanning together with terrestrial LiDAR will provide reliable data for doing so. Nevertheless let's try. We have to keep in mind that UAV data is not *really* 3D because you will find only a small vertical variation in the height of retrieved point in a column. Due to this we are not able to use the well known LiDAR Segmentation approaches on 3D data. We have to rely on a canopy height model (CHM)
+The reliable and reproducible segmentation of tree entities also called tree crowns is the basic need for all individual based determination of structure, competition ecological traits and so on. While this kind of segmentation is even hard in real life there are tons of approaches to perform it on LiDAR data. It is crucial to understand that only high end terrestrial 3D scanning together with terrestrial LiDAR will provide reliable data for doing so. Nevertheless let's try. We have to keep in mind that UAV data is not *really* 3D because you will find only a small vertical variation in the height of retrieved point in a column. Due to this we are not able to use the well known LiDAR Segmentation approaches on 3D data. We have to rely on a canopy height model (CHM)
 
 Canopy Height Models
 --------------------
@@ -41,7 +41,7 @@ pal = mapview::mapviewPalette("mapviewTopoColors")
 url <- "https://github.com/gisma/gismaData/raw/master/uavRst/lidar_477375_00_5631900_00_477475_00_5632000_00.las"
 res <- curl::curl_download(url, "run/lasdata.las")
 # make the folders and linkages
-giLinks<-uavRst::linkBuilder()
+giLinks<-uavRst::get_gi()
 ```
 
 
@@ -134,7 +134,7 @@ Now we can start with the segmentation of the derived CHM. It is twofold again. 
 
 ``` r
 # identify potential treepositions
-tPos <- uavRst::treePos(chmR,
+tPos <- uavRst::treepos(chmR,
                         minTreeAlt = minTreeAlt,
                         minCrownArea = 1,
                         maxCrownArea = maxCrownArea,
@@ -168,7 +168,7 @@ raster::writeRaster(tPos,paste0(path_run,"treePos.tif"),overwrite = TRUE,NAflag 
 raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0)
 
 # call tree crown segmentation 
-crowns <- uavRst::chmSegmentation( treePos = tPos,
+crowns <- uavRst::chmseg_uav( treePos = tPos,
                                    chm =chmR,
                                    minTreeAlt = 3,
                                    neighbour = 0,
