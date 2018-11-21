@@ -94,21 +94,6 @@ dtm1 <- uavRst::pc2D_dtm(laspcFile = paste0(path_data,"lasdata.las"),
 ```
 
     ## :: create copy of the las file at the working directory... 
-    ## WARNING: Vector map <vdtm100> is 3D. Use format specific layer creation
-    ##          options (parameter 'lco') to export <in 3D rather than 2D
-    ##          (default).
-    ## WARNING: No attribute table found -> using only category numbers as
-    ##          attributes
-    ## WARNING: Vector map <vdtm50> is 3D. Use format specific layer creation
-    ##          options (parameter 'lco') to export <in 3D rather than 2D
-    ##          (default).
-    ## WARNING: No attribute table found -> using only category numbers as
-    ##          attributes
-    ## WARNING: Vector map <vdtm25> is 3D. Use format specific layer creation
-    ##          options (parameter 'lco') to export <in 3D rather than 2D
-    ##          (default).
-    ## WARNING: No attribute table found -> using only category numbers as
-    ##          attributes
     ## :: create DTM by interpolation to a raster size of:  0.5
 
 ``` r
@@ -164,16 +149,6 @@ Now we can start with the segmentation of the derived CHM. It is twofold again. 
     ## :: filter results...
     ## :: find max height position...
     ## :: calculate  chm  statistics
-    ## OGR data source with driver: ESRI Shapefile 
-    ## Source: "/tmp/Rtmp9imLan/run", layer: "chmStat"
-    ## with 186 features
-    ## It has 20 fields
-    ## Integer64 fields read as strings:  ID chm [CELLS] 
-    ## :: find max height position...
-    ##      split polygons...
-    ##      analyze 135 polygons
-    ##      calculaton time is approx.:   0  min
-    ##      max height coords search...
 
 ``` r
 # again we fix spurious location errors
@@ -187,16 +162,7 @@ raster::writeRaster(tPos,paste0(path_run,"treePos.tif"),overwrite = TRUE,NAflag 
 raster::writeRaster(chmR,paste0(path_run,"chm.sdat"),overwrite = TRUE,NAflag = 0)
 ```
 
-    ## class       : RasterLayer 
-    ## dimensions  : 125, 125, 15625  (nrow, ncol, ncell)
-    ## resolution  : 1, 1  (x, y)
-    ## extent      : 477350, 477475, 5631900, 5632025  (xmin, xmax, ymin, ymax)
-    ## coord. ref. : NA 
-    ## data source : /tmp/Rtmp9imLan/run/chm.sgrd 
-    ## names       : layer 
-    ## values      : 4.366595, 44.49848  (min, max)
-
-``` r
+ ``` r
 # call tree crown segmentation 
 crownsGWS <- uavRst::chmseg_GWS( treepos = tPos,
                       chm = chmR,
@@ -211,48 +177,7 @@ crownsGWS <- uavRst::chmseg_GWS( treepos = tPos,
 ```
 
     ## ::: run main segmentation...
-    ## Verify specified path to SAGA command line program...
-    ## Verify specified path to SAGA modules...
-    ## Done
-    ## 
-    ## SAGA Version: 3.0.0
-    ## 
-    ## library path: /usr/local/lib/saga/
-    ## library name: libimagery_segmentation
-    ## library     : Segmentation
-    ## tool        : Seeded Region Growing
-    ## author      : B. Bechtel, O. Conrad (c) 2008
-    ## processors  : 4 [4]
-    ## 
-    ## Load grid: /tmp/Rtmp9imLan/run/treepos.sgrd...
-    ## Load grid: /tmp/Rtmp9imLan/run/chm.sgrd...
-    ## 
-    ## 
-    ## Parameters
-    ## 
-    ## 
-    ## Grid system: 1; 125x 125y; 477350.5x 5631900.5y
-    ## Seeds: treepos
-    ## Features: 1 object (chm)
-    ## Segments: Segments
-    ## Similarity: Similarity
-    ## Seeds: Seeds
-    ## Normalize: no
-    ## Neighbourhood: 8 (Moore)
-    ## Method: feature space and position
-    ## Variance in Feature Space: 1.500000
-    ## Variance in Position Space: 1.500000
-    ## Similarity Threshold: 0.004000
-    ## Refresh: no
-    ## Leaf Size (for Speed Optimisation): 256
-    ## 
-    ## Save grid: /tmp/Rtmp9imLan/run/crowns.sgrd...
     ## :: calculate  chm  statistics
-    ## OGR data source with driver: ESRI Shapefile 
-    ## Source: "/tmp/Rtmp9imLan/run", layer: "chmStat"
-    ## with 141 features
-    ## It has 20 fields
-    ## Integer64 fields read as strings:  chm [CELLS] 
     ## segmentation finsihed...
 
 ``` r
