@@ -1,3 +1,6 @@
+High resolution digital terrain and surface models generated from low-budget UAV RGB imagery
+================
+
 Digital Terrain and Surface Models
 ----------------------------------
 
@@ -13,23 +16,32 @@ To derive Orthoimages or point clouds one can use between different tools the tu
 First we have to set up the project. Because a bunch of software is needed we create a fix structure and link them against R.
 
 ``` r
-require(uavRst)
+devtools::install_github("gisma/uavRst", ref = "develop")
 require(raster)
 require(mapview)
 require(link2GI)
-pal = mapviewPalette("mapviewTopoColors")
+
 # proj subfolders
-projRootDir<-getwd()
+projRootDir<-tempdir()
+
 
 paths<-link2GI::initProj(projRootDir = projRootDir,
                          projFolders = c("data/","data/ref/","output/","run/","las/"),
                          global = TRUE,
                          path_prefix = "path_")
 
+# get some colors
+pal = mapview::mapviewPalette("mapviewTopoColors")
 
-url <- "https://github.com/gisma/gismaData/raw/master/uavRst/lidar_477375_00_5631900_00_477475_00_5632000_00.las"
-res <- curl::curl_download(url, "run/lasdata.las")
-giLinks<-get_gi()
+# get the data
+# NOTE file size is about 80MB
+
+utils::download.file(url="https://github.com/gisma/gismaData/raw/master/uavRst/data/477369_800_5631924_000_477469_800_5632024_000.las",
+destfile=paste0(path_data,"lasdata.las"))
+
+# make the folders and linkages
+# NOTE this will take some time - especially running Windows
+giLinks<-uavRst::linkAll()  
 ```
 
 DSM First attempt
@@ -38,26 +50,26 @@ DSM First attempt
 We take the original resolution without any filtering.
 
 ``` r
-dsm1 <- uavRst::pc2dsm(lasDir = "lasdata.las",
-                      gisdbase_path = projRootDir,
-                      grid_size = ".02",
-                      GRASSlocation = "dsm",
-                      grass_lidar_method = "mean",
-                      giLinks = giLinks)
+# calculate DSM uav point cloud
+dsm1 <- uavRst::pc2D_dsm(laspcFile = paste0(path_data,"lasdata.las"),
+                         gisdbasePath = projRootDir,
+                         sampleMethod = "mean",
+                         targetGridSize = 0.02,
+                         giLinks = giLinks)
 ```
 
-    ## :: calculate DSM...
-    ## :: convert raw DSM to GeoTiff 
-    ## :: fill no data... 
-    ## :: smoothing the gap filled DSM... 
-    ## :: calculate metadata ...
+    ## :: create copy of the las file at the working directory... 
+    ## :: get extent of the point cloud 
+    ## :: link to GRASS
+    ## :: sampling  mean  altitudes using :  0.02 meter grid size
+    ## :: filling no data values if so
 
 ``` r
 pal = mapviewPalette("mapviewTopoColors")
-raster::plot(dsm1[[1]],col = pal(100), main ="0.02m  DSM")
+raster::plot(dsm1,col = pal(100), main ="0.02m  DSM")
 ```
 
-![](dtm/dtm_files/figure-markdown_github/dsm1-1.png)
+![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dsm1_plot-1.png)
 
 DSM second attempt
 ------------------
@@ -65,55 +77,25 @@ DSM second attempt
 We want 0.25 meter resolution without filtering.
 
 ``` r
-dsm2 <- uavRst::pc2dsm(lasDir = "lasdata.las",
-                      gisdbase_path = projRootDir,
-                      grid_size = ".25",
-                      GRASSlocation = "dsm",
-                      grass_lidar_method = "mean",
-                      giLinks = giLinks)
+dsm2 <- uavRst::pc2D_dsm(laspcFile = paste0(path_data,"lasdata.las"),
+                         gisdbasePath = projRootDir,
+                         sampleMethod = "mean",
+                         targetGridSize = 0.25,
+                         giLinks = giLinks)
 ```
 
-    ## :: calculate DSM...
-    ## :: convert raw DSM to GeoTiff 
-    ## :: fill no data... 
-    ## :: smoothing the gap filled DSM... 
-    ## :: calculate metadata ...
+    ## :: create copy of the las file at the working directory... 
+    ## :: get extent of the point cloud 
+    ## :: link to GRASS
+    ## :: sampling  mean  altitudes using :  0.25 meter grid size
+    ## :: filling no data values if so
 
 ``` r
 pal = mapviewPalette("mapviewTopoColors")
-raster::plot(dsm2[[1]],col = pal(100), main ="0.25m  DSM")
+raster::plot(dsm2,col = pal(100), main ="0.25m  DSM")
 ```
 
-![](dtm/dtm_files/figure-markdown_github/dsm2-1.png)
-
-DSM third attempt
------------------
-
-Now we want to have a coarser and smoother result, so we can change the filter and resolution options.
-
-``` r
-dsm3 <- uavRst::pc2dsm(lasDir = "lasdata.las",
-                      gisdbase_path = projRootDir,
-                      type_smooth = "gauss",
-                      otb_gauss_radius ="3",
-                      grid_size = "1",
-                      GRASSlocation = "dsm",
-                      grass_lidar_method = "mean",
-                      giLinks = giLinks)
-```
-
-    ## :: calculate DSM...
-    ## :: convert raw DSM to GeoTiff 
-    ## :: fill no data... 
-    ## :: smoothing the gap filled DSM... 
-    ## :: calculate metadata ...
-
-``` r
-pal = mapviewPalette("mapviewTopoColors")
-raster::plot(dsm3[[1]],col = pal(100), main ="2m  DSM smoothed")
-```
-
-![](dtm/dtm_files/figure-markdown_github/dsm3%20-1.png)
+![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dsm2_plot-1.png)
 
 DTM first attempt
 -----------------
@@ -121,24 +103,23 @@ DTM first attempt
 It is a bit tricky to get the right setting. There are a lot of problems to deal with. Basically spoken we need to mark all points that are lower in comparison to the direct neighborhoud. However this can be done by several algorithms and tools but all of them are optimized for LiDAR data sets. the example data is preclassified by Agisoft Photoscan but with a high bias. So the crucial parameters is a correct balance of `thin_with_grid`for thinnig the point cloud data and `level_max` for the level of the multi-level spline interpolation.
 
 ``` r
-dtm1 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
-                      gisdbase_path = projRootDir,
-                      thin_with_grid = "1",
-                      level_max = "1" ,
-                      grid_size = "0.02",
-                      giLinks = giLinks)
+dtm1 <- uavRst::pc2D_dtm_fw(laspcFile = paste0(path_data,"lasdata.las"),
+                        gisdbasePath = tempdir(),
+                        tension = 50 ,
+                        targetGridSize = 1,
+                        giLinks = giLinks)
 ```
 
-    ## 
-    ## :: reducing the point density...
-    ## :: classify ground points (LAStools) ...
-    ## :: calculate metadata ...
+    ## :: create copy of the las file at the working directory... 
+    ## :: get extent of the point cloud 
+    ## :: sampling minimum altitudes using :  25 meter grid size
+    ## :: create DTM by interpolation to a raster size of:  1
 
 ``` r
-raster::plot(dtm1[[1]],col = pal(100), main ="0.02m  DTM 1 times spline smoothed")
+raster::plot(dtm1,col = pal(100), main ="DTM 1 ")
 ```
 
-![](dtm/dtm_files/figure-markdown_github/dtm1-1.png) The result does not look very realistic. Lets play with the settings.
+![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dtm1_plot-1.png)
 
 DTM second attempt
 ------------------
@@ -146,25 +127,25 @@ DTM second attempt
 We want to have a smooth result that keeps the terrain structures as much as possible, so we can change the filter and resolution options. Less Thinning and a higher filter.
 
 ``` r
-dtm2 <- uavRst::pc2dtm(lasDir = paste0("lasdata.las"),
-                      gisdbase_path = projRootDir,
-                      thin_with_grid = "0.5",
-                      level_max = "4" ,
-                      grid_size = "1.",
-                      giLinks = giLinks)
+dtm2 <- uavRst::pc2D_dtm_fw(laspcFile = paste0(path_data,"lasdata.las"),
+                        gisdbasePath = tempdir(),
+                        tension = 5 ,
+                        targetGridSize = 1,
+                        giLinks = giLinks)
 ```
 
-    ## 
-    ## :: reducing the point density...
-    ## :: classify ground points (LAStools) ...
-    ## :: calculate metadata ...
+    ## :: create copy of the las file at the working directory... 
+    ## :: get extent of the point cloud 
+    ## :: sampling minimum altitudes using :  25 meter grid size
+    ## :: create DTM by interpolation to a raster size of:  1
 
 ``` r
-raster::plot(dtm2[[1]],col = pal(100), main ="1m  DTM 4 times spline smoothed")
+raster::plot(dtm2,col = pal(100), main ="DTM 2 ")
 ```
 
-![](dtm/dtm_files/figure-markdown_github/dtm2-1.png)
+![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dtm2_plot-1.png)
 
-## Conclusions
+Conclusions
+-----------
 
 Keeping in mind that we do not have any reliable knowledge of what is surface of the bare ground or buildings forest canopies or whatever, it will be an explorative and adaptive task to optimize the paramter settings for a reliable result.
