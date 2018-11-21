@@ -116,7 +116,7 @@ dtm1 <- uavRst::pc2D_dtm_fw(laspcFile = paste0(path_data,"lasdata.las"),
     ## :: create DTM by interpolation to a raster size of:  1
 
 ``` r
-raster::plot(dtm1,col = pal(100), main ="DTM 1 ")
+raster::plot(dtm1,col = pal(100), main ="DTM high tension ")
 ```
 
 ![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dtm1_plot-1.png)
@@ -140,10 +140,43 @@ dtm2 <- uavRst::pc2D_dtm_fw(laspcFile = paste0(path_data,"lasdata.las"),
     ## :: create DTM by interpolation to a raster size of:  1
 
 ``` r
-raster::plot(dtm2,col = pal(100), main ="DTM 2 ")
+raster::plot(dtm2,col = pal(100), main ="DTM low tension ")
 ```
 
-![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dtm2_plot-1.png)
+![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dtm2_plot-1.png) DTM third attempt ------------------
+
+We use the multiscale auto adaption version of the pc2D\_dtm Algorithm which tries to find an optimal balance between local detail and overall terrain structure.
+
+``` r
+dtm3 <- uavRst::pc2D_dtm(laspcFile = paste0(path_data,"lasdata.las"),
+                        gisdbasePath = tempdir(),
+                        targetGridSize = 1,
+                        giLinks = giLinks)
+```
+
+    ## :: create copy of the las file at the working directory... 
+    ## WARNING: Vector map <vdtm100> is 3D. Use format specific layer creation
+    ##          options (parameter 'lco') to export <in 3D rather than 2D
+    ##          (default).
+    ## WARNING: No attribute table found -> using only category numbers as
+    ##          attributes
+    ## WARNING: Vector map <vdtm50> is 3D. Use format specific layer creation
+    ##          options (parameter 'lco') to export <in 3D rather than 2D
+    ##          (default).
+    ## WARNING: No attribute table found -> using only category numbers as
+    ##          attributes
+    ## WARNING: Vector map <vdtm25> is 3D. Use format specific layer creation
+    ##          options (parameter 'lco') to export <in 3D rather than 2D
+    ##          (default).
+    ## WARNING: No attribute table found -> using only category numbers as
+    ##          attributes
+    ## :: create DTM by interpolation to a raster size of:  1
+
+``` r
+raster::plot(dtm3,col = pal(100), main ="DTM multiscale ")
+```
+
+![](High-resolution-UAV-digital-terrain-models-generated-RGB-image-data_files/figure-markdown_github/dtm3_plot-1.png)
 
 Conclusions
 -----------
