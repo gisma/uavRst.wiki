@@ -55,7 +55,8 @@ proj4 = "+proj=utm +zone=32 +datum=WGS84 +units=m +no_defs +ellps=WGS84 +towgs84
 # NOTE file size is about 12MB
 utils::download.file(url="https://github.com/gisma/gismaData/raw/master/uavRst/data/lidR_data.zip",
                      destfile=paste0(path$data_lidar_level1_example,"chm.zip"))
-unzip(paste0(path$data_lidar_level1_example,"chm.zip"),exdir = path$data_lidar_level1_example,  overwrite = TRUE)
+unzip(paste0(path$data_lidar_level1_example,"chm.zip"),
+      exdir = path$data_lidar_level1_example,  overwrite = TRUE)
 
 
 ##- Get all *.las files of a folder into a list
@@ -80,7 +81,10 @@ There are pretty much possible combinations of creating DSMs based on the `lidR`
 ```{r ground1,error=FALSE, message=FALSE,warning=FALSE}
 
 # create catalog
-mof_snip<- uavRst::make_lidr_catalog(path = path$data_lidar_level1_example, chunksize = 100, chunkbuffer = 10, proj4=proj4, cores = 4)
+mof_snip<- uavRst::make_lidr_catalog(path = path$data_lidar_level1_example, 
+                                     chunksize = 100, 
+                                     chunkbuffer = 10, 
+                                     proj4=proj4, cores = 4)
 # now we add output options for the ground classification files we want to create 
 lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_csf")
 lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_pmf")
@@ -104,13 +108,16 @@ We apply three different algorithms. for further informatio see also the `lidR` 
 ```{r dsm1_plot,error=FALSE, message=FALSE,warning=FALSE}
 # add an output option FOR THE dsmtin algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_tin_csf")
-dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::dsmtin())
+dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
+                                 lidR::dsmtin())
 # add an output option FOR THE  pitfree algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_pitfree_csf")
-dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::pitfree(c(0,2,5,10,15), c(0, 1.5)))
+dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
+                                     lidR::pitfree(c(0,2,5,10,15), c(0, 1.5)))
 # add an output option FOR THE  p2r algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_p2r_csf")
-dsm_p2r_csf<- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::p2r(0.2,na.fill = knnidw()))
+dsm_p2r_csf<- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
+                                lidR::p2r(0.2,na.fill = knnidw()))
 # reclass spurious negative values
 dsm_tin_csf[dsm_tin_csf<minValue(dsm_tin_csf)]<-minValue(dsm_tin_csf)
 dsm_pitfree_csf[dsm_pitfree_csf<minValue(dsm_pitfree_csf)]<-minValue(dsm_pitfree_csf)
@@ -126,7 +133,7 @@ summary(dsm_p2r_csf)
 
 ```
 
-This looks a bit different if we look at the spatial differences. 
+
 
 ```{r dsm2_plot1,error=FALSE, message=FALSE,warning=FALSE}
 # plot it 
@@ -134,7 +141,11 @@ This looks a bit different if we look at the spatial differences.
 raster::plot(dsm_tin_csf,col=pal(32),main="csf dsmtin 0.5 DSM")
 raster::plot(dsm_p2r_csf,col=pal(32),main="csf p2r 0.5 DSM")
 raster::plot(dsm_pitfree_csf,col=pal(32),main="csf pitfree c(0,2,5,10,15), c(0, 1.5)) 0.5 DSM")
+```
 
+This looks a bit different if we look at the spatial differences. 
+
+```{r dsm2_plot3,error=FALSE, message=FALSE,warning=FALSE}
 # we need to resample the plus1 pixel 
 dsm_p2r_csf<-raster::resample(dsm_p2r_csf[[1]],dsm_pitfree_csf)
 r<- dsm_pitfree_csf[[1]]- dsm_tin_csf[[1]]

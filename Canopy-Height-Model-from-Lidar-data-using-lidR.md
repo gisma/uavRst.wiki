@@ -48,7 +48,8 @@ proj4 = "+proj=utm +zone=32 +datum=WGS84 +units=m +no_defs +ellps=WGS84 +towgs84
 # NOTE file size is about 12MB
 utils::download.file(url="https://github.com/gisma/gismaData/raw/master/uavRst/data/lidR_data.zip",
                      destfile=paste0(path$data_lidar_level1_example,"chm.zip"))
-unzip(paste0(path$data_lidar_level1_example,"chm.zip"),exdir = path$data_lidar_level1_example,  overwrite = TRUE)
+unzip(paste0(path$data_lidar_level1_example,"chm.zip"),
+      exdir = path$data_lidar_level1_example,  overwrite = TRUE)
 
 
 ##- Get all *.las files of a folder into a list
@@ -60,7 +61,7 @@ unzip(paste0(path$data_lidar_level1_example,"chm.zip"),exdir = path$data_lidar_l
 ```
 
     ## 
-    ## : checking extent of las file... /tmp/RtmpWHirUS/data/lidar/level1/example//cut_16.las 
+    ## : checking extent of las file... /tmp/RtmpMt06bc/data/lidar/level1/example//cut_16.las 
     ## : new extend... 476750 5631750 477000 5632000
 
 ### (Re)classify ground points using a lidR catalog
@@ -75,7 +76,10 @@ There are pretty much possible combinations of creating DSMs based on the `lidR`
 
 ``` r
 # create catalog
-mof_snip<- uavRst::make_lidr_catalog(path = path$data_lidar_level1_example, chunksize = 100, chunkbuffer = 10, proj4=proj4, cores = 4)
+mof_snip<- uavRst::make_lidr_catalog(path = path$data_lidar_level1_example, 
+                                     chunksize = 100, 
+                                     chunkbuffer = 10, 
+                                     proj4=proj4, cores = 4)
 # now we add output options for the ground classification files we want to create 
 lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_csf")
 lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_pmf")
@@ -97,7 +101,8 @@ Please note: In the following example the ground points resulting by the csf alg
 ``` r
 # add an output option FOR THE dsmtin algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_tin_csf")
-dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::dsmtin())
+dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
+                                 lidR::dsmtin())
 ```
 
 ![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm1_plot-1.png)
@@ -105,7 +110,8 @@ dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::dsmtin())
 ``` r
 # add an output option FOR THE  pitfree algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_pitfree_csf")
-dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::pitfree(c(0,2,5,10,15), c(0, 1.5)))
+dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
+                                     lidR::pitfree(c(0,2,5,10,15), c(0, 1.5)))
 ```
 
 ![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm1_plot-2.png)
@@ -113,7 +119,8 @@ dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::pitfr
 ``` r
 # add an output option FOR THE  p2r algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_p2r_csf")
-dsm_p2r_csf<- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::p2r(0.2,na.fill = knnidw()))
+dsm_p2r_csf<- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
+                                lidR::p2r(0.2,na.fill = knnidw()))
 ```
 
 ![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm1_plot-3.png)
@@ -163,8 +170,6 @@ summary(dsm_p2r_csf)
     ## Max.    420.66
     ## NA's      0.00
 
-This looks a bit different if we look at the spatial differences.
-
 ``` r
 # plot it 
 
@@ -185,6 +190,8 @@ raster::plot(dsm_pitfree_csf,col=pal(32),main="csf pitfree c(0,2,5,10,15), c(0, 
 
 ![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-3.png)
 
+This looks a bit different if we look at the spatial differences.
+
 ``` r
 # we need to resample the plus1 pixel 
 dsm_p2r_csf<-raster::resample(dsm_p2r_csf[[1]],dsm_pitfree_csf)
@@ -193,19 +200,19 @@ r[r<minValue(r)]<-minValue(r)
 raster::plot(dsm_pitfree_csf- dsm_p2r_csf ,col=pal(32),main="csf pitfree -p2r 0.5 DSM")
 ```
 
-![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-4.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot3-1.png)
 
 ``` r
 raster::plot(r ,col=pal(32),main="csf pitfree - tin 0.5 DSM")
 ```
 
-![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-5.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot3-2.png)
 
 ``` r
 raster::plot(dsm_p2r_csf- dsm_tin_csf ,col=pal(32),main="csf p2r - tin 0.5 DSM")
 ```
 
-![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-6.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot3-3.png)
 
 DTM generation
 --------------
