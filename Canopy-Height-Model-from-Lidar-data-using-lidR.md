@@ -60,7 +60,7 @@ unzip(paste0(path$data_lidar_level1_example,"chm.zip"),exdir = path$data_lidar_l
 ```
 
     ## 
-    ## : checking extent of las file... /tmp/RtmpjhoDKb/data/lidar/level1/example//cut_16.las 
+    ## : checking extent of las file... /tmp/RtmpWHirUS/data/lidar/level1/example//cut_16.las 
     ## : new extend... 476750 5631750 477000 5632000
 
 ### (Re)classify ground points using a lidR catalog
@@ -88,7 +88,7 @@ lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_pm
 mof_snip_ground_csf<- lidR::lasground(mof_snip, csf())
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/ground2-1.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/ground2-1.png)
 
 ### Digital Surface and Terrain Models (DSM/DTM)
 
@@ -100,7 +100,7 @@ lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_examp
 dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::dsmtin())
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm1_plot-1.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm1_plot-1.png)
 
 ``` r
 # add an output option FOR THE  pitfree algorithm
@@ -108,7 +108,7 @@ lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_examp
 dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::pitfree(c(0,2,5,10,15), c(0, 1.5)))
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm1_plot-2.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm1_plot-2.png)
 
 ``` r
 # add an output option FOR THE  p2r algorithm
@@ -116,7 +116,7 @@ lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_examp
 dsm_p2r_csf<- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, lidR::p2r(0.2,na.fill = knnidw()))
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm1_plot-3.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm1_plot-3.png)
 
 ``` r
 # reclass spurious negative values
@@ -171,19 +171,19 @@ This looks a bit different if we look at the spatial differences.
 raster::plot(dsm_tin_csf,col=pal(32),main="csf dsmtin 0.5 DSM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm2_plot1-1.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-1.png)
 
 ``` r
 raster::plot(dsm_p2r_csf,col=pal(32),main="csf p2r 0.5 DSM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm2_plot1-2.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-2.png)
 
 ``` r
 raster::plot(dsm_pitfree_csf,col=pal(32),main="csf pitfree c(0,2,5,10,15), c(0, 1.5)) 0.5 DSM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm2_plot1-3.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-3.png)
 
 ``` r
 # we need to resample the plus1 pixel 
@@ -193,19 +193,19 @@ r[r<minValue(r)]<-minValue(r)
 raster::plot(dsm_pitfree_csf- dsm_p2r_csf ,col=pal(32),main="csf pitfree -p2r 0.5 DSM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm2_plot1-4.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-4.png)
 
 ``` r
 raster::plot(r ,col=pal(32),main="csf pitfree - tin 0.5 DSM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm2_plot1-5.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-5.png)
 
 ``` r
 raster::plot(dsm_p2r_csf- dsm_tin_csf ,col=pal(32),main="csf p2r - tin 0.5 DSM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dsm2_plot1-6.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dsm2_plot1-6.png)
 
 DTM generation
 --------------
@@ -219,13 +219,13 @@ lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_examp
 dtm_knn_csf = lidR::grid_terrain(mof_snip_ground_csf, res=0.5,  algorithm = lidR::knnidw())
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm_kmeans-1.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm_kmeans-1.png)
 
 ``` r
 raster::plot(dtm_knn_csf,col=pal(32),main="csf knnidw terrain model")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm_kmeans-2.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm_kmeans-2.png)
 
 ### Digital Terrain Model using Delauny Triangulation
 
@@ -234,13 +234,13 @@ lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_examp
 dtm_tin_csf = lidR::grid_terrain(mof_snip_ground_csf, res=0.5,  algorithm = lidR::tin())
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm_tin-1.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm_tin-1.png)
 
 ``` r
 raster::plot(dtm_tin_csf,col=pal(32),main="csf knnidw terrain model")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm_tin-2.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm_tin-2.png)
 
 If we check the difference of both models we see they are identical.
 
@@ -265,19 +265,19 @@ The creation of a canopy Height model is a simple difference bettween DSM and DT
 raster::plot(dsm_p2r_csf - dtm_knn_csf,col=pal(32), main="dsm_p2r_csf - dtm_knn_csf 0.5m CHM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm1-1.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm1-1.png)
 
 ``` r
 raster::plot(dsm_pitfree_csf - dtm_knn_csf, col=pal(32),main="dsm_pitfree_csf - dtm_knn_csf 0.5m CHM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm1-2.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm1-2.png)
 
 ``` r
 raster::plot(dsm_tin_csf - dtm_knn_csf, col=pal(32),main="dsm_tin_csf - dtm_knn_csf 0.5m CHM")
 ```
 
-![](Canopy_Height_Model_from_Lidar_data_using_lidR_files/figure-markdown_github/dtm1-3.png)
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-markdown_github/dtm1-3.png)
 
 ``` r
 summary(dsm_p2r_csf - dtm_knn_csf)
