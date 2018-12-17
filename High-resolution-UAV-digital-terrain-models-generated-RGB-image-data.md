@@ -155,21 +155,6 @@ dtm3 <- uavRst::pc2D_dtm(laspcFile = paste0(path_data,"lasdata.las"),
 ```
 
     ## :: create copy of the las file at the working directory... 
-    ## WARNING: Vector map <vdtm100> is 3D. Use format specific layer creation
-    ##          options (parameter 'lco') to export <in 3D rather than 2D
-    ##          (default).
-    ## WARNING: No attribute table found -> using only category numbers as
-    ##          attributes
-    ## WARNING: Vector map <vdtm50> is 3D. Use format specific layer creation
-    ##          options (parameter 'lco') to export <in 3D rather than 2D
-    ##          (default).
-    ## WARNING: No attribute table found -> using only category numbers as
-    ##          attributes
-    ## WARNING: Vector map <vdtm25> is 3D. Use format specific layer creation
-    ##          options (parameter 'lco') to export <in 3D rather than 2D
-    ##          (default).
-    ## WARNING: No attribute table found -> using only category numbers as
-    ##          attributes
     ## :: create DTM by interpolation to a raster size of:  1
 
 ``` r
