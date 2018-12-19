@@ -1,4 +1,4 @@
-Building a Canopy Height Model (CHM) from typical LiDAR data
+Canopy Height Model from Lidar data using lidR
 ================
 
 Digital Terrain and Surface Models
