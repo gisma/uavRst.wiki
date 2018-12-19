@@ -8,8 +8,11 @@ above-ground features such as buildings etc.
 
 There are some open source software tools that can deal with LiDAR derived point clouds as creating DTMs and DSMs.  Just to name a few examples [GRASS GIS](https://grass.osgeo.org/), the [liblas](https://liblas.org/) libraries as well as the [Fusion Tools](http://forsys.cfr.washington.edu/fusion/fusion_overview.html).
 
-However with respect to comfort flexibility and integeration to automated workflows the R package [lidR
-package](https://github.com/Jean-Romain/lidR) is the best choice.
+ You will also find some blogs and course material dealing with the topic. To list just a few  most obvious [Rasterizing perfect canopy height models](https://github.com/Jean-Romain/lidR/wiki/Rasterizing-perfect-canopy-height-models) which is a lidR clone of Martin Isenburgs [Rasterizing Perfect Canopy Height Models from LiDAR](https://rapidlasso.com/2014/11/04/rasterizing-perfect-canopy-height-models-from-lidar/). The regular MSC courses at Marburg University are also dealing with the LiDAR topic (e.g. [Spotlight LiDAR](https://oer.uni-marburg.de/data/mriliasmooc/lm_data/lm_2779/unit04/unit04-03_lidar.html), [gihub repo of 2017 class](https://github.com/GeoMOER-Students-Space/msc-phygeo-class-of-2017-creuden) and more.)
+
+
+However with respect to comfort, flexibility, big data and scalability, open source and integeration to automated workflows the R package [lidR
+package](https://github.com/Jean-Romain/lidR) is probably the very best choice.
 
 ## Digital Terrain and Surface Models
 
