@@ -1,19 +1,19 @@
-# Digital Terrain and Surface Models
+# Canopy Height Models
 
-There are pretty much possible combinations of creating DSMs based on
-the `lidR` packagae. There are even more if one likes to adapt use
-`GRASS GIS` or the `LasTools` libraries. However we are focussing on the
-very comfortable implementation of [lidR
-package](https://github.com/Jean-Romain/lidR).
-
-## Canopy Height Models
-
-Canopy Height Models (CHM) can, in theory, be easily derived from
+In theory Canopy Height Models (CHM) can be easily derived from
 airborne LiDAR data. Since they are rasterized, they can be comprehended
 as an aggregated simplification of the underlying 3D point cloud model.
 CHMs are obviously representing the **tree** canopy. In addition it
 should be noted that a reliable CHM should has removed all other
 above-ground features such as buildings etc.
+
+
+There are some open source software tools that can deal with LiDAR derived point clouds as creating DTMs and DSMs.  Just to name a few examples [GRASS GIS](https://grass.osgeo.org/), the [liblas](https://liblas.org/) libraries as well as the [Fusion Tools](http://forsys.cfr.washington.edu/fusion/fusion_overview.html).
+
+However with respect to comfort flexibility and integeration to automated workflows the R package [lidR
+package](https://github.com/Jean-Romain/lidR) is the best choice.
+
+## Digital Terrain and Surface Models
 
 Nevertheless in practicse using authority provided LiDAR data may yield
 some massive limitations. However CHMs are very useful for all kind of
