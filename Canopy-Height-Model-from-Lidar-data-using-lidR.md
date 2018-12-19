@@ -1,5 +1,3 @@
-Digital Terrain and Surface Models
-==================================
 
 There are pretty much possible combinations of creating DSMs based on the `lidR` packagae. There are even more if one likes to adapt use `GRASS GIS` or the `LasTools` libraries. However we are focussing on the very comfortable implementation of [lidR package](https://github.com/Jean-Romain/lidR).
 
