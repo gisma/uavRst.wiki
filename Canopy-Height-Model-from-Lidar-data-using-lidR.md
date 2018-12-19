@@ -72,7 +72,7 @@ unzip(paste0(path$data_lidar_level1_example,"chm.zip"),
 ```
 
     ## 
-    ## : checking extent of las file... /tmp/RtmppD4WOt/data/lidar/level1/example//cut_16.las 
+    ## : checking extent of las file... /tmp/RtmpZHSQ5v/data/lidar/level1/example//cut_16.las 
     ## : new extend... 476750 5631750 477000 5632000
 
 ### (Re)classify ground points using a lidR catalog
@@ -114,10 +114,11 @@ lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_cs
 #### Second we classify the ground points according to two different algorithms.
 
 ``` r
-mof_snip_ground_csf<-mof_snip
 # analyze ground points
-#mof_snip_ground_csf<- lidR::lasground(mof_snip, csf())
+mof_snip_ground_csf<- lidR::lasground(mof_snip, csf())
 ```
+
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-gfm/ground2-1.png)<!-- -->
 
 ### Digital Surface and Terrain Models (DSM/DTM)
 
@@ -298,9 +299,9 @@ summary(dsm_p2r_csf - dtm_knn_csf)
 
     ##              layer
     ## Min.    -0.1687012
-    ## 1st Qu. 16.9727631
-    ## Median  20.8007050
-    ## 3rd Qu. 23.3956604
+    ## 1st Qu. 16.9708176
+    ## Median  20.7978516
+    ## 3rd Qu. 23.3927917
     ## Max.    32.4472961
     ## NA's     0.0000000
 
@@ -309,11 +310,11 @@ summary(dsm_pitfree_csf - dtm_knn_csf)
 ```
 
     ##              layer
-    ## Min.    -0.2390137
-    ## 1st Qu. 16.9347687
-    ## Median  20.7637177
-    ## 3rd Qu. 23.3640213
-    ## Max.    32.3883362
+    ## Min.    -0.4230347
+    ## 1st Qu. 16.9303665
+    ## Median  20.7596283
+    ## 3rd Qu. 23.3599625
+    ## Max.    32.3883972
     ## NA's     0.0000000
 
 ``` r
@@ -321,11 +322,11 @@ summary(dsm_tin_csf - dtm_knn_csf)
 ```
 
     ##              layer
-    ## Min.    -0.2390137
-    ## 1st Qu. 16.9347687
-    ## Median  20.7637177
-    ## 3rd Qu. 23.3640213
-    ## Max.    32.3883362
+    ## Min.    -0.4230347
+    ## 1st Qu. 16.9303665
+    ## Median  20.7596283
+    ## 3rd Qu. 23.3599625
+    ## Max.    32.3883972
     ## NA's     0.0000000
 
 ## Conclusions
