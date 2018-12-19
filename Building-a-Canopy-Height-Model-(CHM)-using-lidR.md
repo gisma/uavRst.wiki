@@ -326,7 +326,7 @@ summary(dsm_tin_csf - dtm_knn_csf)
 
 ## Conclusions
 
-Basically most of the results are very similar. That can be easily
+For all kind of rasterized Basically most of the results are very similar. That can be easily
 altered by using extremly diffferent parameters. Nevertheless classifing
 ground points and extracting raster surfaces from LiDAR data asw
 provided by the authorthies is pretty stable.
