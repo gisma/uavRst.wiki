@@ -1,5 +1,5 @@
 ---
-title: "Building a Canopy Height Model (CHM) from typical LiDAR data"
+title: "Building a Canopy Height Model (CHM) using lidR"
 output: github_document
 ---
 
@@ -87,13 +87,11 @@ mof_snip<- uavRst::make_lidr_catalog(path = path$data_lidar_level1_example,
                                      proj4=proj4, cores = 4)
 # now we add output options for the ground classification files we want to create 
 lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_csf")
-lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_pmf")
-
 ```
 
 #### Second we classify the ground points according to two different algorithms.
 
-```{r ground2,error=FALSE, message=FALSE,warning=FALSE}
+```{r ground2, error=FALSE, message=FALSE, warning=FALSE}
 
 # analyze ground points
 mof_snip_ground_csf<- lidR::lasground(mof_snip, csf())
@@ -105,15 +103,16 @@ mof_snip_ground_csf<- lidR::lasground(mof_snip, csf())
 Please note: In the following example the ground points resulting by the csf algorithm are used.
 We apply three different algorithms. for further informatio see also the `lidR` manual. 
 
-```{r dsm1_plot,error=FALSE, message=FALSE,warning=FALSE}
+```{r dsm1_plot, error=FALSE, message=FALSE, warning=FALSE}
 # add an output option FOR THE dsmtin algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_tin_csf")
+lidR::opt_progress(mof_snip_ground_csf)<-FALSE
 dsm_tin_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
-                                 lidR::dsmtin())
+                                 lidR::dsmtin(0.5))
 # add an output option FOR THE  pitfree algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_pitfree_csf")
 dsm_pitfree_csf <- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
-                                     lidR::pitfree(c(0,2,5,10,15), c(0, 1.5)))
+                                     lidR::pitfree(c(0,2,5,10,15), c(0, 0.5)))
 # add an output option FOR THE  p2r algorithm
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_p2r_csf")
 dsm_p2r_csf<- lidR::grid_canopy(mof_snip_ground_csf, res = 0.5, 
@@ -157,13 +156,13 @@ raster::plot(dsm_p2r_csf- dsm_tin_csf ,col=pal(32),main="csf p2r - tin 0.5 DSM")
 
 ## DTM generation 
 
-Same situation with the Digital Terrain Models- WEe are using to different approaches.
+Same situation with the Digital Terrain Models. Here we are using to different approaches.
 
 ###  Digital Terrain Model using kmeans inverse distance approach
 
 ```{r dtm_kmeans,error=FALSE, message=FALSE,warning=FALSE}
 lidR::opt_output_files(mof_snip_ground_csf)<-paste0(path$data_lidar_level1_example,"{ID}_knn_csf")
-dtm_knn_csf = lidR::grid_terrain(mof_snip_ground_csf, res=0.5,  algorithm = lidR::knnidw())
+dtm_knn_csf = lidR::grid_terrain(mof_snip_ground_csf, res=0.5,  algorithm = lidR::knnidw(k=50, p=3))
 raster::plot(dtm_knn_csf,col=pal(32),main="csf knnidw terrain model")
 ```
 
