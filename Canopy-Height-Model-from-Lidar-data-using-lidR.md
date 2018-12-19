@@ -1,6 +1,3 @@
-Canopy Height Model from Lidar data using lidR
-================
-
 Digital Terrain and Surface Models
 ==================================
 
