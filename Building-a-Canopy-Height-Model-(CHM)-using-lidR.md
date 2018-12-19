@@ -67,11 +67,23 @@ unzip(paste0(path$data_lidar_level1_example,"chm.zip"),
                          full.names = TRUE)
   
   uavRst::llas2llv0(las_files,path$data_lidar_level1)
-```
+
 
     ## 
     ## : checking extent of las file... /tmp/RtmpZHSQ5v/data/lidar/level1/example//cut_16.las 
     ## : new extend... 476750 5631750 477000 5632000
+```
+
+Let's visualize it.
+
+``` r
+library(lidR)
+las = readLAS(las_files[1])
+las = lasnormalize(las, tin())
+lidR::plot(las,color="Z",colorPalette = pal(100),backend="pcv")
+```
+
+![](Canopy-Height-Model-from-Lidar-data-using-lidR_files/figure-gfm/plotlas1.png)<!-- -->
 
 ### (Re)classify ground points using a lidR catalog
 
