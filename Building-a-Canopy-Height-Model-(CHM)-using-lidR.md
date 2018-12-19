@@ -11,7 +11,7 @@ There are some open source software tools that can deal with LiDAR derived point
  You will also find some blogs and course material dealing with the topic. To list just a few  most obvious [Rasterizing perfect canopy height models](https://github.com/Jean-Romain/lidR/wiki/Rasterizing-perfect-canopy-height-models) which is a lidR clone of Martin Isenburgs [Rasterizing Perfect Canopy Height Models from LiDAR](https://rapidlasso.com/2014/11/04/rasterizing-perfect-canopy-height-models-from-lidar/). The regular MSC courses at Marburg University are also dealing with the LiDAR topic (e.g. [Spotlight LiDAR](https://oer.uni-marburg.de/data/mriliasmooc/lm_data/lm_2779/unit04/unit04-03_lidar.html), [gihub repo of 2017 class](https://github.com/GeoMOER-Students-Space/msc-phygeo-class-of-2017-creuden) and more.)
 
 
-However with respect to comfort, flexibility, big data and scalability, open source and integeration to automated workflows the R package [lidR
+However with respect to comfort, flexibility, big data cpabilities and scalability, open source and integeration to automated workflows the R package [lidR
 package](https://github.com/Jean-Romain/lidR) is probably the very best choice.
 
 ## Digital Terrain and Surface Models
@@ -23,8 +23,7 @@ other topics.
 
 ### Prerequisites
 
-First we have to set up the project. Because some operations are making
-hevy use of harddisk we create a fix structure.
+First we have to set up the project. We create a fixed folder structure.
 
 ``` r
 devtools::install_github("gisma/uavRst", ref = "master")
@@ -36,11 +35,9 @@ require(lidR)
 projRootDir<-tempdir()
 
 #source("src/mpg_course_basic_setup.R")
-project_folders = c("data/lidar/level0/",
-                    "data/lidar/level1/",
+project_folders = c("data/lidar/level1/",
                     "data/lidar/level1/example/",
-                    "data/lidar/level2/",
-                    "run/", "src/","doc/")   
+                    "data/lidar/level2/")   
 
 # create pathes 
 path<-link2GI::initProj(projRootDir = projRootDir,
@@ -65,7 +62,8 @@ unzip(paste0(path$data_lidar_level1_example,"chm.zip"),
   las_files = list.files(path$data_lidar_level1_example,
                          pattern = glob2rx("*.las"),
                          full.names = TRUE)
-  
+                         
+##- check the extent of the las file
   uavRst::llas2llv0(las_files,path$data_lidar_level1)
 
 
