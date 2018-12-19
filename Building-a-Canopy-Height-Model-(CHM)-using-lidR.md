@@ -341,7 +341,5 @@ summary(dsm_tin_csf - dtm_knn_csf)
 
 ## Conclusions
 
-For all kind of rasterized Basically most of the results are very similar. That can be easily
-altered by using extremly diffferent parameters. Nevertheless classifing
-ground points and extracting raster surfaces from LiDAR data asw
-provided by the authorthies is pretty stable.
+Basically therre are no huge differences in the results. Nevetheless this may change with poorer data or different parameters. You always have to try and to decide. 
+Especially Martin Isenburgs blog posts from rapidlasso are always an very good first address. Even if LAStools are commercial Martin is sharing an incredible knowledge in dealing with LiDAR data. The R package lidR is an extremly powerful tool to deal with most of this issues from an open source point of view.
