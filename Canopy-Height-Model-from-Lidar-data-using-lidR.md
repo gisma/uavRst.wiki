@@ -82,7 +82,7 @@ mof_snip<- uavRst::make_lidr_catalog(path = path$data_lidar_level1_example,
                                      proj4=proj4, cores = 4)
 # now we add output options for the ground classification files we want to create 
 lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_csf")
-lidR::opt_output_files(mof_snip)<-paste0(path$data_lidar_level1_example,"{ID}_pmf")
+
 ```
 
 #### Second we classify the ground points according to two different algorithms.
