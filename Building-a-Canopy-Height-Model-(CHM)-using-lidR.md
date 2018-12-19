@@ -1,6 +1,3 @@
-Building a Canopy Height Model (CHM) using lidR
-================
-
 # Digital Terrain and Surface Models
 
 There are pretty much possible combinations of creating DSMs based on
