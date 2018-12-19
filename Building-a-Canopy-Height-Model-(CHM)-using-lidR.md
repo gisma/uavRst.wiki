@@ -1,5 +1,3 @@
-# Canopy Height Models
-
 In theory Canopy Height Models (CHM) can be easily derived from
 airborne LiDAR data. Since they are rasterized, they can be comprehended
 as an aggregated simplification of the underlying 3D point cloud model.
