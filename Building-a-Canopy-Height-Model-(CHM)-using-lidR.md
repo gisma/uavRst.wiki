@@ -1,25 +1,48 @@
-In theory Canopy Height Models (CHM) can be easily derived from
-airborne LiDAR data. Since they are rasterized, they can be comprehended
-as an aggregated simplification of the underlying 3D point cloud model.
-CHMs are obviously representing the **tree** canopy. In addition it
-should be noted that a reliable CHM should has removed all other
-above-ground features such as buildings etc.
+In theory Canopy Height Models (CHM) can be easily derived from airborne
+LiDAR data. Since they are rasterized, they can be understood as an
+aggregated simplification of the underlying 3D point cloud model. CHMs
+are obviously representing the **tree** canopy. In addition it should be
+noted that a reliable CHM should has removed all other above-ground
+features such as buildings etc.
 
+There are some open source software tools that can deal with LiDAR
+derived point clouds as creating DTMs and DSMs. Just to name a few
+examples [GRASS GIS](https://grass.osgeo.org/), the
+[liblas](https://liblas.org/) libraries as well as the [Fusion
+Tools](http://forsys.cfr.washington.edu/fusion/fusion_overview.html).
 
-There are some open source software tools that can deal with LiDAR derived point clouds as creating DTMs and DSMs.  Just to name a few examples [GRASS GIS](https://grass.osgeo.org/), the [liblas](https://liblas.org/) libraries as well as the [Fusion Tools](http://forsys.cfr.washington.edu/fusion/fusion_overview.html).
+You will also find some blogs and course material dealing with the
+topic. To list just a few most obvious [Rasterizing perfect canopy
+height
+models](https://github.com/Jean-Romain/lidR/wiki/Rasterizing-perfect-canopy-height-models)
+which is a lidR clone of Martin Isenburgs [Rasterizing Perfect Canopy
+Height Models from
+LiDAR](https://rapidlasso.com/2014/11/04/rasterizing-perfect-canopy-height-models-from-lidar/).
+The regular MSC courses at Marburg University are also dealing with the
+LiDAR topic (e.g. [Spotlight
+LiDAR](https://oer.uni-marburg.de/data/mriliasmooc/lm_data/lm_2779/unit04/unit04-03_lidar.html),
+[gihub repo of 2017
+class](https://github.com/GeoMOER-Students-Space/msc-phygeo-class-of-2017-creuden)
+and more.)
 
- You will also find some blogs and course material dealing with the topic. To list just a few  most obvious [Rasterizing perfect canopy height models](https://github.com/Jean-Romain/lidR/wiki/Rasterizing-perfect-canopy-height-models) which is a lidR clone of Martin Isenburgs [Rasterizing Perfect Canopy Height Models from LiDAR](https://rapidlasso.com/2014/11/04/rasterizing-perfect-canopy-height-models-from-lidar/). The regular MSC courses at Marburg University are also dealing with the LiDAR topic (e.g. [Spotlight LiDAR](https://oer.uni-marburg.de/data/mriliasmooc/lm_data/lm_2779/unit04/unit04-03_lidar.html), [gihub repo of 2017 class](https://github.com/GeoMOER-Students-Space/msc-phygeo-class-of-2017-creuden) and more.)
+However with respect to comfort, flexibility, big data cpabilities and
+scalability, open source and integeration to automated workflows the R
+package [lidR package](https://github.com/Jean-Romain/lidR) is probably
+the very best choice.
 
-
-However with respect to comfort, flexibility, big data cpabilities and scalability, open source and integeration to automated workflows the R package [lidR
-package](https://github.com/Jean-Romain/lidR) is probably the very best choice.
-
-## Digital Terrain and Surface Models
 
 Nevertheless in practicse using authority provided LiDAR data may yield
-some massive limitations. However CHMs are very useful for all kind of
-forest and ecological management, for conservation biology and a lot of
-other topics.
+some massive limitations. What you might not expect in particular
+corrupt header erroneous spatial referencing and often inefficient
+classification of the “ground” points are part of everyday life. Despite
+the high demand to be able to use LiDAR data correctly, there is almost
+a hype in the user scene, especially in the last few years. While LiDAR
+data is still demanding in use, it is available to a growing number of
+users. An essential step towards simplified use is to create rasterized,
+two-dimensional excerpts of the data and to work with them. Probably the
+best know are the DTM,DSM and resulting the CHMs which are very useful
+for all kind of forest and ecological management, for conservation
+biology and a lot of other topics.
 
 ### Prerequisites
 
